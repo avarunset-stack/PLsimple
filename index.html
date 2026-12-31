@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Easy Projects</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Easy Projects">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html, body { margin:0; height:100%; background:#0b1220; overflow:hidden; color-scheme:dark; }
+  #app { position:fixed; top:env(safe-area-inset-top,0px); left:0; width:100%;
+         height:calc(100% - env(safe-area-inset-top,0px)); border:0; background:#0b1220; }
+  #msg { position:fixed; inset:0; z-index:1; background:#0b1220; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; gap:12px; padding:24px; text-align:center;
+         color:#8a9ab5; font:15px/1.5 Inter,system-ui,sans-serif; }
+  #msg.hide { display:none; }
+  #msg img { width:88px; height:88px; border-radius:20px; }
+  h1 { margin:0; font-size:28px; color:#34d399; }
+  button { font:inherit; font-weight:700; padding:12px 28px; border:0; border-radius:10px;
+           background:#34d399; color:#0b1220; }
+</style>
+</head>
+<body>
+<div id="msg"><img src="icon-192.png" alt=""><h1>Easy Projects</h1><div id="msgText">Loading your projects…</div><button id="retry" hidden>Retry</button></div>
+<iframe id="app" title="Easy Projects"
+  allow="camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen"
+  referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+<script>
+  // >>> PASTE YOUR APPS SCRIPT WEB APP URL HERE (the one ending in /exec) <<<
+  const APP_URL = "https://script.google.com/macros/s/AKfycbxjbiQrhgKoN70b_x0U4eEhdBNpZ6fazYOLLjQ24YuZNRkkiyuPfAns5ukSLcIRSZGZ0w/exec";
+
+  const frame = document.getElementById("app");
+  const msg = document.getElementById("msg");
+  const msgText = document.getElementById("msgText");
+  const retry = document.getElementById("retry");
+  let loaded = false;
+
+  function load() {
+    loaded = false;
+    retry.hidden = true;
+    msg.classList.remove("hide");
+    msgText.textContent = "Loading your projects…";
+    if (!navigator.onLine) return fail();
+    frame.src = APP_URL;
+    setTimeout(() => { if (!loaded) fail(); }, 20000);
+  }
+  function fail() {
+    msgText.textContent = "Can't reach your projects. Check your connection.";
+    retry.hidden = false;
+  }
+  frame.addEventListener("load", () => { loaded = true; msg.classList.add("hide"); });
+  retry.addEventListener("click", load);
+  window.addEventListener("online", load);
+
+  load();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+  }
+</script>
+</body>
+</html>
